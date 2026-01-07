@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>収支シミュレーター</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial; background:#f7f7f7; padding:24px; }
+    h1 { font-size:20px; margin:0 0 16px; }
+    table { border-collapse:collapse; background:#fff; width:100%; max-width:520px; }
+    th, td { border:1px solid #ddd; padding:8px 10px; text-align:right; }
+    th { background:#f0f0f0; text-align:left; }
+    input { width:100%; box-sizing:border-box; text-align:right; border:none; outline:none; font-size:14px; }
+    .result { font-weight:700; }
+    .plus { color:#1a8f3a; }
+    .minus { color:#c62828; }
+    .note { font-size:12px; color:#666; margin-top:10px; max-width:520px; }
+  </style>
+</head>
+<body>
+
+<h1>収支シミュレーター</h1>
+
+<table>
+  <tr><th>総人数</th><td><input id="total" value="45" inputmode="numeric"></td></tr>
+  <tr><th>卒業生人数</th><td><input id="grad" value="15" inputmode="numeric"></td></tr>
+  <tr><th>在籍生人数</th><td id="studentCount">-</td></tr>
+
+  <tr><th>在籍生参加費</th><td><input id="studentFee" value="6500" inputmode="numeric"></td></tr>
+  <tr><th>卒業生参加費</th><td><input id="gradFee" value="2000" inputmode="numeric"></td></tr>
+
+  <tr><th>部屋代（手入力）</th><td><input id="room" value="240000" inputmode="numeric"></td></tr>
+  <tr><th>補助金</th><td><input id="subsidy" value="120000" inputmode="numeric"></td></tr>
+
+  <tr><th>卒業生プレゼント単価</th><td><input id="gift" value="2500" inputmode="numeric"></td></tr>
+
+  <tr><th>参加費合計</th><td id="feeTotal">-</td></tr>
+  <tr><th>必要金額（部屋代−補助）</th><td id="needTotal">-</td></tr>
+  <tr><th>プレゼント総額</th><td id="giftTotal">-</td></tr>
+  <tr><th>最終収支（黒字＋／赤字−）</th><td id="balance" class="result">-</td></tr>
+</table>
+
+<div class="note">
+  ※「総人数」より「卒業生人数」が多いときは在籍生人数が0扱いになるようにしてる。
+</div>
+
+<script>
+  // 参照
+  const elTotal = document.getElementById("total");
+  const elGrad = document.getElementById("grad");
+  const elStudentFee = document.getElementById("studentFee");
+  const elGradFee = document.getElementById("gradFee");
+  const elRoom = document.getElementById("room");
+  const elSubsidy = document.getElementById("subsidy");
+  const elGift = document.getElementById("gift");
+
+  const elStudentCount = document.getElementById("studentCount");
+  const elFeeTotal = document.getElementById("feeTotal");
+  const elNeedTotal = document.getElementById("needTotal");
+  const elGiftTotal = document.getElementById("giftTotal");
+  const elBalance = document.getElementById("balance");
+
+  // 数字化（カンマ入力も許す）
+  function toNum(v) {
+    const s = String(v ?? "").replace(/,/g, "").trim();
+    const n = Number(s);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function calc() {
+    const totalPeople = toNum(elTotal.value);
+    const gradPeople = toNum(elGrad.value);
+    const studentPeople = Math.max(0, totalPeople - gradPeople);
+
+    const studentFee = toNum(elStudentFee.value);
+    const gradFee = toNum(elGradFee.value);
+    const roomCost = toNum(elRoom.value);
+    const subsidy = toNum(elSubsidy.value);
+    const giftUnit = toNum(elGift.value);
+
+    const feeTotal = studentPeople * studentFee + gradPeople * gradFee;
+    const needTotal = roomCost - subsidy;
+    const giftTotal = gradPeople * giftUnit;
+    const balance = feeTotal - needTotal - giftTotal;
+
+    elStudentCount.textContent = studentPeople.toLocaleString();
+    elFeeTotal.textContent = feeTotal.toLocaleString();
+    elNeedTotal.textContent = needTotal.toLocaleString();
+    elGiftTotal.textContent = giftTotal.toLocaleString();
+
+    elBalance.textContent = balance.toLocaleString();
+    elBalance.classList.remove("plus", "minus");
+    elBalance.classList.add(balance >= 0 ? "plus" : "minus");
+  }
+
+  // 入力イベント
+  document.querySelectorAll("input").forEach(inp => {
+    inp.addEventListener("input", calc);
+  });
+
+  calc();
+</script>
+
+</body>
+</html>
